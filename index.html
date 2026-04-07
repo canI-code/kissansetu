@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#16a34a" />
+  <meta name="description" content="KissanSetu – Farmer's digital companion for hiring workers, renting equipment, and discovering government schemes." />
+  <title>KissanSetu – किसान सेतु</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- TOP NAV BAR -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <nav id="topnav" class="topnav">
+    <div class="topnav-inner">
+      <div class="topnav-left" onclick="window.KS.navigate('home')">
+        <img src="./logo.png" alt="KissanSetu" class="brand-logo" onerror="this.style.display='none'" />
+        <span class="brand-name">KissanSetu</span>
+      </div>
+      <div class="topnav-right">
+        <div class="lang-picker">
+          <i data-lucide="globe"></i>
+          <select id="lang-select" aria-label="Select Language">
+            <option value="en">English</option>
+            <option value="hi">हिंदी</option>
+            <option value="pa">ਪੰਜਾਬੀ</option>
+            <option value="gu">ગુજરાતી</option>
+            <option value="mr">मराठी</option>
+            <option value="ta">தமிழ்</option>
+            <option value="te">తెలుగు</option>
+            <option value="bn">বাংলা</option>
+          </select>
+        </div>
+        <button id="btn-voice-global" class="btn-mic-pulse" aria-label="Voice Command">
+          <i data-lucide="mic"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- VOICE OVERLAY MODAL -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="voice-overlay" class="voice-overlay">
+    <div class="voice-overlay-inner">
+      <div class="voice-ripple"><div class="ripple-ring"></div><div class="ripple-ring r2"></div><i data-lucide="mic"></i></div>
+      <h2 id="voice-status" data-i18n="voice_listening">Listening…</h2>
+      <p id="voice-hint" data-i18n="voice_hint">Say something like "मुझे 2 मज़दूर चाहिए" or "tractor rent"</p>
+      <div id="voice-transcript" class="voice-transcript"></div>
+      <button id="voice-cancel" class="btn-outline" data-i18n="btn_cancel">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- TOAST CONTAINER -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="toasts" class="toast-wrap"></div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- AUTH SCREENS (Login / Signup) -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="auth-wrapper" class="auth-wrapper">
+
+    <!-- ────── LOGIN ────── -->
+    <div id="auth-login" class="auth-screen active">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="auth-logo">
+            <i data-lucide="sprout"></i>
+          </div>
+          <h1 class="auth-brand">KissanSetu</h1>
+          <p class="auth-tagline" data-i18n="auth_tagline">Farmer's Digital Companion</p>
+        </div>
+
+        <h2 data-i18n="auth_login_title">Welcome Back!</h2>
+        <p class="auth-desc" data-i18n="auth_login_desc">Login with your phone number to continue.</p>
+
+        <form id="login-form" class="auth-form">
+          <div class="auth-field">
+            <label for="login-phone" data-i18n="auth_phone">Phone Number</label>
+            <div class="input-icon-wrap">
+              <i data-lucide="phone"></i>
+              <input id="login-phone" type="tel" placeholder="9876543210" maxlength="10" required />
+            </div>
+          </div>
+          <div class="auth-field">
+            <label for="login-pass" data-i18n="auth_password">Password</label>
+            <div class="input-icon-wrap">
+              <i data-lucide="lock"></i>
+              <input id="login-pass" type="password" placeholder="••••••" required />
+              <button type="button" class="toggle-pass" aria-label="Toggle Password"><i data-lucide="eye"></i></button>
+            </div>
+          </div>
+          <div id="login-error" class="auth-error hidden"></div>
+          <button type="submit" class="btn-primary full-w auth-submit">
+            <i data-lucide="log-in"></i> <span data-i18n="auth_login_btn">Login</span>
+          </button>
+        </form>
+
+        <div class="auth-divider"><span data-i18n="auth_or">OR</span></div>
+
+        <button class="btn-secondary full-w auth-voice-login" id="btn-voice-login">
+          <i data-lucide="mic"></i> <span data-i18n="auth_voice_login">Login with Voice</span>
+        </button>
+
+        <p class="auth-switch">
+          <span data-i18n="auth_no_account">Don't have an account?</span>
+          <button type="button" id="go-to-signup" class="link-btn" data-i18n="auth_signup_link">Sign Up Free</button>
+        </p>
+      </div>
+    </div>
+
+    <!-- ────── SIGNUP ────── -->
+    <div id="auth-signup" class="auth-screen">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="auth-logo">
+            <i data-lucide="sprout"></i>
+          </div>
+          <h1 class="auth-brand">KissanSetu</h1>
+          <p class="auth-tagline" data-i18n="auth_tagline">Farmer's Digital Companion</p>
+        </div>
+
+        <h2 data-i18n="auth_signup_title">Create Your Account</h2>
+        <p class="auth-desc" data-i18n="auth_signup_desc">Join 15,800+ farmers already using KissanSetu.</p>
+
+        <form id="signup-form" class="auth-form">
+          <div class="auth-field">
+            <label for="signup-name" data-i18n="auth_name">Full Name</label>
+            <div class="input-icon-wrap">
+              <i data-lucide="user"></i>
+              <input id="signup-name" type="text" placeholder="Ram Kishan" required />
+            </div>
+          </div>
+          <div class="auth-field">
+            <label for="signup-phone" data-i18n="auth_phone">Phone Number</label>
+            <div class="input-icon-wrap">
+              <i data-lucide="phone"></i>
+              <input id="signup-phone" type="tel" placeholder="9876543210" maxlength="10" required />
+            </div>
+          </div>
+          <div class="auth-row">
+            <div class="auth-field">
+              <label for="signup-pass" data-i18n="auth_password">Password</label>
+              <div class="input-icon-wrap">
+                <i data-lucide="lock"></i>
+                <input id="signup-pass" type="password" placeholder="••••••" required />
+                <button type="button" class="toggle-pass" aria-label="Toggle Password"><i data-lucide="eye"></i></button>
+              </div>
+            </div>
+            <div class="auth-field">
+              <label for="signup-state" data-i18n="auth_state">State</label>
+              <div class="input-icon-wrap">
+                <i data-lucide="map-pin"></i>
+                <select id="signup-state">
+                  <option value="">Select</option>
+                  <option>Rajasthan</option><option>Uttar Pradesh</option>
+                  <option>Madhya Pradesh</option><option>Maharashtra</option>
+                  <option>Gujarat</option><option>Punjab</option>
+                  <option>Haryana</option><option>Bihar</option>
+                  <option>Tamil Nadu</option><option>Andhra Pradesh</option>
+                  <option>Karnataka</option><option>West Bengal</option>
+                  <option>Telangana</option><option>Odisha</option>
+                  <option>Kerala</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="auth-field">
+            <label for="signup-lang" data-i18n="auth_lang">Preferred Language</label>
+            <div class="input-icon-wrap">
+              <i data-lucide="globe"></i>
+              <select id="signup-lang">
+                <option value="en">English</option>
+                <option value="hi">हिंदी</option>
+                <option value="pa">ਪੰਜਾਬੀ</option>
+                <option value="gu">ગુજરાતી</option>
+                <option value="mr">मराठी</option>
+                <option value="ta">தமிழ்</option>
+                <option value="te">తెలుగు</option>
+                <option value="bn">বাংলা</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="signup-error" class="auth-error hidden"></div>
+
+          <div class="safety-notice">
+            <i data-lucide="shield-check"></i>
+            <span data-i18n="auth_safety">Your data is stored securely on your device. We never share personal information.</span>
+          </div>
+
+          <button type="submit" class="btn-primary full-w auth-submit">
+            <i data-lucide="user-plus"></i> <span data-i18n="auth_signup_btn">Create Account</span>
+          </button>
+        </form>
+
+        <p class="auth-switch">
+          <span data-i18n="auth_have_account">Already have an account?</span>
+          <button type="button" id="go-to-login" class="link-btn" data-i18n="auth_login_link">Login</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- MAIN CONTENT -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <main id="main" class="hidden">
+
+    <!-- ────── HOME ────── -->
+    <section id="page-home" class="page active">
+      <!-- Hero with personalized greeting -->
+      <div class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+          <p class="hero-greeting" id="hero-greeting"></p>
+          <h1 data-i18n="hero_title">Your Farm, Simplified.</h1>
+          <p data-i18n="hero_subtitle">Hire workers, rent equipment, and discover government schemes — all in one place, in your language.</p>
+          <div class="hero-search">
+            <i data-lucide="search"></i>
+            <input type="text" id="hero-search-input" data-i18n-placeholder="search_placeholder" placeholder="Search workers, equipment, schemes…" />
+            <button id="hero-search-voice" class="search-mic" aria-label="Voice Search"><i data-lucide="mic"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="stats-bar">
+        <div class="stat"><span class="stat-num">1,247</span><span class="stat-label" data-i18n="stat_workers">Workers Available</span></div>
+        <div class="stat"><span class="stat-num">386</span><span class="stat-label" data-i18n="stat_equipment">Equipment Listed</span></div>
+        <div class="stat"><span class="stat-num">42</span><span class="stat-label" data-i18n="stat_schemes">Gov Schemes</span></div>
+        <div class="stat"><span class="stat-num">15,800</span><span class="stat-label" data-i18n="stat_farmers">Farmers Registered</span></div>
+      </div>
+
+      <!-- 3 Core Feature Cards -->
+      <h2 class="section-title" data-i18n="section_services">Our Services</h2>
+      <div class="feature-row">
+        <div class="feature-card fc-green" onclick="window.KS.navigate('workers')">
+          <div class="fc-icon"><i data-lucide="hard-hat"></i></div>
+          <h3 data-i18n="feat_workers">Hire Workers</h3>
+          <p data-i18n="feat_workers_d">Find verified farm workers near you. Pay daily or hourly.</p>
+          <span class="fc-arrow"><i data-lucide="arrow-right"></i></span>
+        </div>
+        <div class="feature-card fc-amber" onclick="window.KS.navigate('equipment')">
+          <div class="fc-icon"><i data-lucide="tractor"></i></div>
+          <h3 data-i18n="feat_equip">Rent Equipment</h3>
+          <p data-i18n="feat_equip_d">Tractors, harvesters, pumps and more at affordable prices.</p>
+          <span class="fc-arrow"><i data-lucide="arrow-right"></i></span>
+        </div>
+        <div class="feature-card fc-blue" onclick="window.KS.navigate('schemes')">
+          <div class="fc-icon"><i data-lucide="landmark"></i></div>
+          <h3 data-i18n="feat_schemes">Gov Schemes</h3>
+          <p data-i18n="feat_schemes_d">Get matched to subsidies and financial aid based on your profile.</p>
+          <span class="fc-arrow"><i data-lucide="arrow-right"></i></span>
+        </div>
+      </div>
+
+      <!-- How It Works -->
+      <h2 class="section-title" data-i18n="section_how">How It Works</h2>
+      <div class="steps-row">
+        <div class="step-card"><div class="step-num">1</div><h4 data-i18n="step1_t">Choose Language</h4><p data-i18n="step1_d">Select your preferred language. The entire app changes instantly.</p></div>
+        <div class="step-card"><div class="step-num">2</div><h4 data-i18n="step2_t">Search or Speak</h4><p data-i18n="step2_d">Type or use voice commands in any language to find what you need.</p></div>
+        <div class="step-card"><div class="step-num">3</div><h4 data-i18n="step3_t">Book & Connect</h4><p data-i18n="step3_d">Call or WhatsApp directly. Book workers or equipment in seconds.</p></div>
+      </div>
+
+      <!-- Popular Workers Preview -->
+      <div class="home-section-header">
+        <h2 class="section-title" data-i18n="section_pop_workers">Popular Workers</h2>
+        <button class="btn-link" onclick="window.KS.navigate('workers')" data-i18n="view_all">View All →</button>
+      </div>
+      <div id="home-workers-preview" class="cards-scroll"></div>
+
+      <!-- Popular Equipment Preview -->
+      <div class="home-section-header">
+        <h2 class="section-title" data-i18n="section_pop_equip">Popular Equipment</h2>
+        <button class="btn-link" onclick="window.KS.navigate('equipment')" data-i18n="view_all">View All →</button>
+      </div>
+      <div id="home-equip-preview" class="cards-scroll"></div>
+
+      <!-- Weather Widget -->
+      <h2 class="section-title" data-i18n="section_weather">Today's Weather</h2>
+      <div class="weather-card">
+        <div class="weather-main">
+          <i data-lucide="sun" class="weather-icon"></i>
+          <div><span class="weather-temp">34°C</span><span class="weather-cond" data-i18n="weather_clear">Clear Sky</span></div>
+        </div>
+        <div class="weather-details">
+          <div><i data-lucide="droplets"></i> <span data-i18n="weather_humidity">Humidity</span>: 45%</div>
+          <div><i data-lucide="wind"></i> <span data-i18n="weather_wind">Wind</span>: 12 km/h</div>
+          <div><i data-lucide="cloud-rain"></i> <span data-i18n="weather_rain">Rain</span>: 0%</div>
+        </div>
+        <p class="weather-advice" data-i18n="weather_advice">☀️ Great day for outdoor farming. Stay hydrated!</p>
+      </div>
+
+      <!-- Mandi Prices -->
+      <h2 class="section-title" data-i18n="section_mandi">Today's Mandi Prices</h2>
+      <div class="mandi-table-wrap">
+        <table class="mandi-table">
+          <thead><tr>
+            <th data-i18n="mandi_crop">Crop</th>
+            <th data-i18n="mandi_price">Price (₹/Qt)</th>
+            <th data-i18n="mandi_change">Change</th>
+            <th data-i18n="mandi_market">Market</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>🌾 <span data-i18n="crop_wheat">Wheat</span></td><td>₹2,450</td><td class="up">↑ ₹35</td><td>Delhi</td></tr>
+            <tr><td>🍚 <span data-i18n="crop_rice">Rice (Basmati)</span></td><td>₹3,800</td><td class="up">↑ ₹120</td><td>Karnal</td></tr>
+            <tr><td>🌽 <span data-i18n="crop_maize">Maize</span></td><td>₹1,870</td><td class="down">↓ ₹15</td><td>Indore</td></tr>
+            <tr><td>🥜 <span data-i18n="crop_groundnut">Groundnut</span></td><td>₹5,200</td><td class="up">↑ ₹90</td><td>Rajkot</td></tr>
+            <tr><td>🫘 <span data-i18n="crop_soybean">Soybean</span></td><td>₹4,350</td><td class="down">↓ ₹45</td><td>Indore</td></tr>
+            <tr><td>🧅 <span data-i18n="crop_onion">Onion</span></td><td>₹1,600</td><td class="up">↑ ₹200</td><td>Nashik</td></tr>
+            <tr><td>🥔 <span data-i18n="crop_potato">Potato</span></td><td>₹1,100</td><td class="down">↓ ₹50</td><td>Agra</td></tr>
+            <tr><td>🌶️ <span data-i18n="crop_chilli">Red Chilli</span></td><td>₹12,500</td><td class="up">↑ ₹350</td><td>Guntur</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Testimonials -->
+      <h2 class="section-title" data-i18n="section_testimonials">What Farmers Say</h2>
+      <div class="testimonials-row">
+        <div class="testimonial-card">
+          <div class="tc-stars">★★★★★</div>
+          <p data-i18n="test1">"KissanSetu helped me find 3 workers for my wheat harvest in just 10 minutes. Incredible!"</p>
+          <div class="tc-author"><strong>Rajveer Singh</strong> · <span data-i18n="test1_loc">Jaipur, Rajasthan</span></div>
+        </div>
+        <div class="testimonial-card">
+          <div class="tc-stars">★★★★★</div>
+          <p data-i18n="test2">"I rented a tractor through the app. The voice search feature is amazing — even my father can use it!"</p>
+          <div class="tc-author"><strong>Priya Patel</strong> · <span data-i18n="test2_loc">Ahmedabad, Gujarat</span></div>
+        </div>
+        <div class="testimonial-card">
+          <div class="tc-stars">★★★★☆</div>
+          <p data-i18n="test3">"Found out about PM Kisan scheme through this website. Now I get ₹6000 every year directly."</p>
+          <div class="tc-author"><strong>Manoj Yadav</strong> · <span data-i18n="test3_loc">Lucknow, UP</span></div>
+        </div>
+      </div>
+
+      <!-- AI Daily Tip -->
+      <div class="ai-tip-card" id="ai-daily-tip">
+        <div class="ai-tip-header">
+          <div class="ai-tip-badge"><i data-lucide="sparkles"></i> <span data-i18n="ai_tip_label">AI Farming Tip</span></div>
+          <button class="ai-tip-refresh" id="btn-refresh-tip" aria-label="Refresh Tip"><i data-lucide="refresh-cw"></i></button>
+        </div>
+        <p id="ai-tip-text" class="ai-tip-text">Loading today's AI farming tip…</p>
+      </div>
+    </section>
+
+    <!-- ────── WORKERS PAGE ────── -->
+    <section id="page-workers" class="page">
+      <div class="page-header">
+        <button class="btn-back" onclick="window.KS.navigate('home')" aria-label="Go Back"><i data-lucide="arrow-left"></i></button>
+        <h2 data-i18n="nav_workers">Hire Workers</h2>
+        <div class="loc-badge"><i data-lucide="map-pin"></i> <span id="w-loc" data-i18n="loc_delhi">Delhi NCR</span></div>
+      </div>
+      <!-- AI Search Bar for Workers -->
+      <div class="ai-search-bar">
+        <i data-lucide="sparkles"></i>
+        <input type="text" id="ai-worker-search" placeholder="Ask AI: e.g. 'I need 3 workers for rice harvesting'" data-i18n-placeholder="ai_worker_placeholder" />
+        <button id="btn-ai-worker-search" class="ai-search-btn" title="Search with AI" aria-label="Search with AI"><i data-lucide="send"></i></button>
+      </div>
+      <div id="ai-worker-rec" class="ai-rec-box hidden"></div>
+      <div class="filter-bar">
+        <button class="filter-chip active" data-filter="all" data-i18n="filter_all">All</button>
+        <button class="filter-chip" data-filter="harvesting" data-i18n="filter_harvest">Harvesting</button>
+        <button class="filter-chip" data-filter="plowing" data-i18n="filter_plow">Plowing</button>
+        <button class="filter-chip" data-filter="spraying" data-i18n="filter_spray">Spraying</button>
+        <button class="filter-chip" data-filter="sowing" data-i18n="filter_sow">Sowing</button>
+        <button class="filter-chip" data-filter="irrigation" data-i18n="filter_irrig">Irrigation</button>
+        <button class="filter-chip" data-filter="general" data-i18n="filter_general">General</button>
+      </div>
+      <div id="workers-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- ────── EQUIPMENT PAGE ────── -->
+    <section id="page-equipment" class="page">
+      <div class="page-header">
+        <button class="btn-back" onclick="window.KS.navigate('home')" aria-label="Go Back"><i data-lucide="arrow-left"></i></button>
+        <h2 data-i18n="nav_equip">Rent Equipment</h2>
+        <div class="loc-badge"><i data-lucide="map-pin"></i> <span id="e-loc" data-i18n="loc_delhi">Delhi NCR</span></div>
+      </div>
+      <!-- AI Search Bar for Equipment -->
+      <div class="ai-search-bar">
+        <i data-lucide="sparkles"></i>
+        <input type="text" id="ai-equip-search" placeholder="Ask AI: e.g. 'I need to plow 5 acres of wheat field'" data-i18n-placeholder="ai_equip_placeholder" />
+        <button id="btn-ai-equip-search" class="ai-search-btn" title="Search with AI" aria-label="Search with AI"><i data-lucide="send"></i></button>
+      </div>
+      <div id="ai-equip-rec" class="ai-rec-box hidden"></div>
+      <div class="filter-bar">
+        <button class="filter-chip active" data-filter="all" data-i18n="filter_all">All</button>
+        <button class="filter-chip" data-filter="tractor" data-i18n="filter_tractor">Tractors</button>
+        <button class="filter-chip" data-filter="harvester" data-i18n="filter_harvester">Harvesters</button>
+        <button class="filter-chip" data-filter="pump" data-i18n="filter_pump">Pumps</button>
+        <button class="filter-chip" data-filter="sprayer" data-i18n="filter_sprayer">Sprayers</button>
+        <button class="filter-chip" data-filter="tiller" data-i18n="filter_tiller">Tillers</button>
+      </div>
+      <div id="equip-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- ────── SCHEMES PAGE ────── -->
+    <section id="page-schemes" class="page">
+      <div class="page-header">
+        <button class="btn-back" onclick="window.KS.navigate('home')" aria-label="Go Back"><i data-lucide="arrow-left"></i></button>
+        <h2 data-i18n="nav_schemes">Government Schemes</h2>
+      </div>
+      <div id="scheme-profile-prompt" class="profile-prompt">
+        <div class="prompt-icon"><i data-lucide="user-circle"></i></div>
+        <h3 data-i18n="scheme_profile_title">Complete Your Profile First</h3>
+        <p data-i18n="scheme_profile_desc">We match schemes based on your land size, crops, location & income. Your data is safe.</p>
+        <div class="prompt-btns">
+          <button class="btn-primary" id="btn-manual-profile"><i data-lucide="pencil"></i> <span data-i18n="btn_fill_form">Fill Simple Form</span></button>
+          <button class="btn-secondary" id="btn-voice-profile"><i data-lucide="mic"></i> <span data-i18n="btn_speak_profile">Speak Your Details</span></button>
+        </div>
+      </div>
+      <form id="profile-form" class="profile-form hidden">
+        <h3 data-i18n="form_title">Tell Us About Yourself</h3>
+        <div class="form-row">
+          <div class="form-group"><label for="pf-name" data-i18n="form_name">Full Name</label><input id="pf-name" type="text" required /></div>
+          <div class="form-group"><label for="pf-age" data-i18n="form_age">Age</label><input id="pf-age" type="number" placeholder="25" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="pf-state" data-i18n="form_state">State</label>
+            <select id="pf-state"><option value="">Select</option><option>Rajasthan</option><option>Uttar Pradesh</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Gujarat</option><option>Punjab</option><option>Haryana</option><option>Bihar</option><option>Tamil Nadu</option><option>Andhra Pradesh</option><option>Karnataka</option><option>West Bengal</option><option>Telangana</option><option>Odisha</option><option>Kerala</option></select>
+          </div>
+          <div class="form-group"><label for="pf-district" data-i18n="form_district">District/City</label><input id="pf-district" type="text" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="pf-land" data-i18n="form_land">Land Size (Acres)</label><input id="pf-land" type="text" placeholder="5" /></div>
+          <div class="form-group"><label for="pf-income" data-i18n="form_income">Annual Income (₹)</label>
+            <select id="pf-income"><option value="">Select</option><option value="below1">Below ₹1 Lakh</option><option value="1to3">₹1–3 Lakh</option><option value="3to5">₹3–5 Lakh</option><option value="above5">Above ₹5 Lakh</option></select>
+          </div>
+        </div>
+        <div class="form-group"><label for="pf-crops" data-i18n="form_crops">Crops Grown (comma separated)</label><input id="pf-crops" type="text" placeholder="Wheat, Rice, Mustard" /></div>
+        <div class="form-group"><label for="pf-category" data-i18n="form_category">Farmer Category</label>
+          <select id="pf-category"><option value="">Select</option><option value="small" data-i18n="cat_small">Small Farmer (&lt; 2 ha)</option><option value="marginal" data-i18n="cat_marginal">Marginal Farmer (&lt; 1 ha)</option><option value="medium" data-i18n="cat_medium">Medium Farmer (2–10 ha)</option><option value="large" data-i18n="cat_large">Large Farmer (&gt; 10 ha)</option></select>
+        </div>
+        <div class="safety-notice"><i data-lucide="shield-check"></i> <span data-i18n="safety_notice">We will never ask for bank details, Aadhaar, or property documents.</span></div>
+        <button type="submit" class="btn-primary full-w"><i data-lucide="search"></i> <span data-i18n="btn_find_schemes">Find My Schemes</span></button>
+      </form>
+      <div id="voice-profile-box" class="voice-profile-box hidden">
+        <div class="vp-waves"><span></span><span></span><span></span><span></span><span></span></div>
+        <p id="vp-status" data-i18n="vp_listening">🎙️ Listening… Speak about yourself in any language.</p>
+        <div id="vp-result" class="hidden">
+          <h4 data-i18n="vp_extracted">AI Extracted Profile:</h4>
+          <pre id="vp-json"></pre>
+          <button class="btn-primary full-w" id="vp-confirm"><i data-lucide="check"></i> <span data-i18n="btn_confirm_profile">Confirm & Find Schemes</span></button>
+        </div>
+      </div>
+      <!-- AI Scheme Analysis -->
+      <div id="ai-scheme-analysis" class="ai-rec-box hidden">
+        <div class="ai-rec-header"><i data-lucide="sparkles"></i> <strong data-i18n="ai_scheme_analysis">AI Scheme Analysis</strong></div>
+        <div id="ai-scheme-text"></div>
+      </div>
+      <div id="schemes-results" class="hidden">
+        <div class="schemes-results-header">
+          <h3><i data-lucide="award"></i> <span data-i18n="schemes_matched">Schemes Matched For You</span></h3>
+          <span class="badge" id="schemes-count">0</span>
+        </div>
+        <div id="schemes-grid" class="schemes-grid"></div>
+      </div>
+    </section>
+
+    <!-- ────── PROFILE PAGE ────── -->
+    <section id="page-profile" class="page">
+      <div class="page-header">
+        <button class="btn-back" onclick="window.KS.navigate('home')" aria-label="Go Back"><i data-lucide="arrow-left"></i></button>
+        <h2 data-i18n="nav_profile">My Profile</h2>
+      </div>
+      <div class="profile-view">
+        <div class="pv-avatar"><i data-lucide="user"></i></div>
+        <h3 id="pv-name">Guest Farmer</h3>
+        <p id="pv-location" class="pv-sub"><i data-lucide="map-pin"></i> <span id="pv-loc-text">Delhi NCR</span></p>
+        <p id="pv-phone" class="pv-sub pv-phone"><i data-lucide="phone"></i> <span id="pv-phone-text"></span></p>
+        <p id="pv-joined" class="pv-sub pv-joined-date"><i data-lucide="calendar"></i> <span id="pv-joined-text"></span></p>
+        <div class="pv-stats">
+          <div class="pv-stat"><span class="pv-stat-n">0</span><span data-i18n="pv_bookings">Bookings</span></div>
+          <div class="pv-stat"><span class="pv-stat-n">0</span><span data-i18n="pv_saved">Saved</span></div>
+          <div class="pv-stat"><span class="pv-stat-n">0</span><span data-i18n="pv_reviews">Reviews</span></div>
+        </div>
+        <div class="pv-menu">
+          <div class="pv-item" onclick="window.KS.navigate('schemes')"><i data-lucide="file-text"></i> <span data-i18n="pv_edit_profile">Edit Profile</span> <i data-lucide="chevron-right"></i></div>
+          <div class="pv-item"><i data-lucide="bookmark"></i> <span data-i18n="pv_saved_items">Saved Workers & Equipment</span> <i data-lucide="chevron-right"></i></div>
+          <div class="pv-item"><i data-lucide="clock"></i> <span data-i18n="pv_history">Booking History</span> <i data-lucide="chevron-right"></i></div>
+          <div class="pv-item"><i data-lucide="headphones"></i> <span data-i18n="pv_support">Help & Support</span> <i data-lucide="chevron-right"></i></div>
+          <div class="pv-item"><i data-lucide="info"></i> <span data-i18n="pv_about">About KissanSetu</span> <i data-lucide="chevron-right"></i></div>
+          <div class="pv-item pv-logout" id="btn-logout"><i data-lucide="log-out"></i> <span data-i18n="pv_logout">Logout</span> <i data-lucide="chevron-right"></i></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- AI CHAT WIDGET -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="ai-chat" class="ai-chat">
+    <!-- FAB Button -->
+    <button id="ai-chat-fab" class="ai-fab" aria-label="Open AI Chat">
+      <i data-lucide="bot"></i>
+      <span class="ai-fab-badge" id="ai-fab-badge"></span>
+    </button>
+
+    <!-- Chat Panel -->
+    <div id="ai-chat-panel" class="ai-panel">
+      <div class="ai-panel-header">
+        <div class="ai-panel-avatar"><i data-lucide="bot"></i></div>
+        <div>
+          <h4>KissanSetu AI</h4>
+          <span class="ai-online"><span class="online-dot"></span> <span data-i18n="ai_online">Online</span></span>
+        </div>
+        <button id="ai-chat-close" class="ai-close" aria-label="Close Chat"><i data-lucide="x"></i></button>
+      </div>
+
+      <div id="ai-messages" class="ai-messages">
+        <!-- Messages will be injected here -->
+      </div>
+
+      <div class="ai-chips" id="ai-chips">
+        <button class="ai-chip" data-msg="What crops should I plant this season?">🌾 Crop advice</button>
+        <button class="ai-chip" data-msg="How many workers do I need for 5 acres of wheat harvesting?">👷 Worker help</button>
+        <button class="ai-chip" data-msg="Which government scheme gives the most benefit to small farmers?">🏛️ Schemes</button>
+        <button class="ai-chip" data-msg="What is the best time to spray pesticides?">🧪 Pest control</button>
+      </div>
+
+      <div class="ai-input-bar">
+        <input type="text" id="ai-chat-input" placeholder="Ask KissanSetu AI anything…" data-i18n-placeholder="ai_chat_placeholder" />
+        <button id="ai-chat-send" class="ai-send-btn" aria-label="Send"><i data-lucide="send"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- BOTTOM NAVIGATION (Mobile-First) -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <nav class="bottomnav">
+    <button class="bnav-item active" data-page="home"><i data-lucide="home"></i><span data-i18n="bnav_home">Home</span></button>
+    <button class="bnav-item" data-page="workers"><i data-lucide="hard-hat"></i><span data-i18n="bnav_workers">Workers</span></button>
+    <button class="bnav-item" data-page="equipment"><i data-lucide="tractor"></i><span data-i18n="bnav_equip">Equipment</span></button>
+    <button class="bnav-item" data-page="schemes"><i data-lucide="landmark"></i><span data-i18n="bnav_schemes">Schemes</span></button>
+    <button class="bnav-item" data-page="profile"><i data-lucide="user"></i><span data-i18n="bnav_profile">Profile</span></button>
+  </nav>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
